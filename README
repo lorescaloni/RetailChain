@@ -1,1 +1,1 @@
-
+Con los dtos proporcionados, ambas consultas devuelven 14 filas porque no existen filas completamente identicas entre las dos sucursales. Los productos compartidos (103,104 y 106) poseen distintos valores de stock, por lo que UNION no los considera duplicados. 
