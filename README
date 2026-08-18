@@ -1,1 +1,51 @@
-Con los dtos proporcionados, ambas consultas devuelven 14 filas porque no existen filas completamente identicas entre las dos sucursales. Los productos compartidos (103,104 y 106) poseen distintos valores de stock, por lo que UNION no los considera duplicados. 
+1. ¿Cuántas filas devuelve cada consulta y por qué son distintas?
+
+En este ejercicio se utilizaron dos tablas: inventario_sucursal_norte e inventario_sucursal_sur, ambas con la misma estructura.
+La consulta realizada con UNION devuelve 14 filas, mientras que la consulta realizada con UNION ALL también devuelve 14 filas.
+Aunque normalmente UNION puede devolver menos filas que UNION ALL, en este caso particular no sucede porque no existen filas completamente idénticas entre ambas tablas.
+La sucursal Norte contiene 7 registros y la sucursal Sur contiene otros 7 registros, por lo que UNION ALL devuelve 14 filas en total.
+
+UNION también devuelve 14 porque, aunque algunos productos aparecen en las dos sucursales, sus registros no son iguales en todas sus columnas.
+
+Por ejemplo, el producto 103 aparece en ambas sucursales:
+
+Norte: 103 | Monitor 4K 27" | Computación | 5
+Sur:   103 | Monitor 4K 27" | Computación | 3
+
+El producto, nombre y categoría son iguales, pero el stock es diferente. Por este motivo, UNION considera que son dos filas diferentes y no elimina ninguna.
+Lo mismo sucede con los productos 104 y 106, que tienen distintos valores de stock en cada sucursal.
+Además, la Webcam tiene el mismo nombre de producto, pero diferentes identificadores (107 en Norte y 111 en Sur), por lo que tampoco constituye una fila duplicada.
+Por lo tanto, el resultado obtenido es:
+UNION	14
+UNION ALL	14
+
+2. ¿Por qué UNION ALL es más eficiente que UNION?
+
+UNION ALL es generalmente más eficiente porque simplemente combina los resultados de las dos consultas y conserva todos los registros. 
+En cambio, UNION debe realizar una operación adicional para detectar y eliminar las filas duplicadas. Esto implica que el motor de base de datos tiene que comparar los registros de los resultados combinados, lo que puede requerir más procesamiento y memoria.
+Por esta razón, cuando sabemos que no necesitamos eliminar duplicados, UNION ALL suele ser una opción más eficiente.
+En este ejercicio, por ejemplo, si el área de operaciones necesita conocer todos los registros físicos de stock de ambas sucursales, sería conveniente utilizar UNION ALL, porque no queremos perder ningún registro.
+
+3. ¿En qué casos de negocio usaría cada uno?
+
+Utilizaría UNION cuando necesite obtener un conjunto de datos sin registros completamente duplicados.
+Por ejemplo: Catálogo de clientes: si diferentes sistemas contienen los mismos registros de clientes y se necesita crear un listado único.
+Listado de proveedores: si varias sucursales mantienen información de proveedores y se necesita obtener un catálogo general sin registros exactamente repetidos.
+
+En estos casos, eliminar duplicados puede ser importante para evitar información repetida en el reporte final.
+
+Utilizaría UNION ALL cuando sea necesario conservar todos los registros porque cada uno representa una operación o evento independiente.
+Por ejemplo: Registro de ventas: combinar las ventas realizadas por diferentes sucursales conservando todas las operaciones.
+Movimientos de inventario: unir los movimientos de entrada y salida de diferentes depósitos sin eliminar registros, ya que cada movimiento representa un hecho diferente.
+
+En estos casos, eliminar registros podría provocar que los totales calculados sean incorrectos.
+
+4. ¿Qué pasa si las columnas de ambas consultas no coinciden en número o tipo?
+
+Para utilizar UNION o UNION ALL, las consultas deben devolver la misma cantidad de columnas y las columnas deben ser compatibles en tipo de datos y estar en el mismo orden.
+También puede existir un problema si los tipos de datos no son compatibles. Por ejemplo, intentar combinar directamente una columna INT con otra columna cuyo tipo no sea compatible puede generar un error de conversión.
+Por lo tanto, antes de utilizar UNION o UNION ALL es necesario verificar que ambas consultas tengan:
+
+-La misma cantidad de columnas.
+-Las columnas en el mismo orden.
+-Tipos de datos compatibles.
